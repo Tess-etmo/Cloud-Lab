@@ -70,6 +70,15 @@ def rank_topk(tfidf_rows: list[tuple[str, int, float]], k: int = 3) -> list[int]
     -> scores {12: 7.4, 7: 2.9} -> ``[12, 7]``.
     """
     # TODO: sum tfidf per doc_id, sort by score descending (ties by doc_id), return top-k ids.
+    if not tfidf_rows or k <= 0:
+        return []
+
+    scores: dict[int, float] = {}
+    for _, doc_id, tfidf in tfidf_rows:
+        scores[doc_id] = scores.get(doc_id, 0.0) + float(tfidf)
+
+    ranked = sorted(scores.items(), key=lambda item: (-item[1], item[0]))
+    return [doc_id for doc_id, _ in ranked[:k]]
     raise NotImplementedError("Phase 4: implement rank_topk()")
 
 
@@ -99,4 +108,8 @@ def build_rag_prompt(query: str, context_texts: list[str]) -> str:
     """
     # TODO: join context_texts with blank lines under a "Context:" header, then add
     #       "User: <query>" and a final "Assistant:" line.
+    body = "\n\n".join(context_texts)
+    if body:
+        return f"Context:\n{body}\n\nUser: {query}\nAssistant:"
+    return f"Context:\n\nUser: {query}\nAssistant:"
     raise NotImplementedError("Phase 4: implement build_rag_prompt()")
